@@ -147,7 +147,7 @@ detailButtons.forEach(function(button, index) {
 
         let selectedName = selectedProduct.querySelector("h3").textContent;
 
-        alert("You selected: " + selectedName);
+        window.location.href = "product.html?id=" + (index + 1);
 
     });
 
