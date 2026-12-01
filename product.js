@@ -80,3 +80,39 @@ if (selectedProduct) {
     document.querySelector("#detailImage").style.display = "none";
 
 }
+
+// Add selected saree to cart
+
+let addToCartButton = document.querySelector("#addToCartButton");
+
+addToCartButton.addEventListener("click", function() {
+
+    let cart = JSON.parse(localStorage.getItem("saralVibesCart")) || [];
+
+    
+    // Check whether this saree is already in the cart
+    let existingProduct = cart.find(function(product) {
+    return product.id === selectedProduct.id;
+});
+
+    if (existingProduct) {
+
+    // Increase quantity if the saree already exists
+    existingProduct.quantity++;
+
+    } else {
+
+    // Add the saree if it is not already in the cart
+    cart.push({
+        ...selectedProduct,
+        quantity: 1
+    });
+
+    }
+
+    localStorage.setItem("saralVibesCart", JSON.stringify(cart));
+
+    alert(selectedProduct.name + " added to your cart!");
+
+});
+
