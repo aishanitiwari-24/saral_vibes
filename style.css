@@ -378,3 +378,25 @@ nav a:hover {
     background-color: #fffaf7;
     cursor: pointer;
 }
+
+/* Product Sorting Styling */
+.sort-container {
+    margin: 20px auto;
+    text-align: center;
+}
+
+.sort-container label {
+    font-size: 16px;
+    color: #7b3151;
+    margin-right: 10px;
+}
+
+.sort-container select {
+    padding: 10px 15px;
+    border: 1px solid #d8b8c5;
+    border-radius: 20px;
+    font-size: 15px;
+    color: #7b3151;
+    background-color: #fffaf7;
+    cursor: pointer;
+}

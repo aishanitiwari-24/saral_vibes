@@ -223,3 +223,52 @@ function filterProducts() {
 searchInput.addEventListener("input", filterProducts);
 
 categoryFilter.addEventListener("change", filterProducts);
+
+
+// Saree Price Sorting
+
+let sortFilter = document.querySelector("#sortFilter");
+
+// Save the original product order
+let originalProductOrder = Array.from(productCards);
+
+// Function to get the numerical price of a saree
+function getProductPrice(card) {
+
+    let priceText = card.querySelector("h4").textContent;
+
+    return Number(priceText.replace(/[^\d]/g, ""));
+}
+
+// Function to sort products
+function sortProducts() {
+
+    let sortedProducts = [...originalProductOrder];
+
+    let selectedSort = sortFilter.value;
+
+    if (selectedSort === "low-to-high") {
+
+        sortedProducts.sort(function(a, b) {
+            return getProductPrice(a) - getProductPrice(b);
+        });
+
+    } else if (selectedSort === "high-to-low") {
+
+        sortedProducts.sort(function(a, b) {
+            return getProductPrice(b) - getProductPrice(a);
+        });
+
+    }
+
+    let productContainer = document.querySelector(".product-container");
+
+    sortedProducts.forEach(function(product) {
+        productContainer.appendChild(product);
+    });
+
+}
+
+// Listen for sorting selection
+sortFilter.addEventListener("change", sortProducts);
+
