@@ -48,62 +48,77 @@
     >
 </div>
 
+
+<!-- Saree Category Filter -->
+<div class="filter-container">
+
+    <label for="categoryFilter">Filter by Category:</label>
+
+    <select id="categoryFilter">
+
+        <option value="all">All Sarees</option>
+        <option value="silk">Silk</option>
+        <option value="banarasi">Banarasi</option>
+        <option value="bridal">Bridal</option>
+        <option value="cotton">Cotton</option>
+
+    </select>
+
+</div>
+
 <p id="noResults" style="display: none;">
     Sorry, no sarees found. Try another search.
 </p>
 
+
 <div class="product-container">
 
-      <!-- First Saree Product Card -->
-    
-    <div class="product-card">
-      
+    <!-- First Saree Product Card -->
+    <div class="product-card" data-category="silk banarasi">
+
         <img src="images/pink-saree.jpg" alt="Pink Silk Saree">
-        <h3> Pink Silk Saree</h3>
-        <p> Traditonal Silk Collection</p>
+        <h3>Pink Silk Saree</h3>
+        <p>Traditional Silk Collection</p>
         <h4>₹2,499</h4>
         <button>View Details</button>
 
     </div>
-    
- 
 
     <!-- Second Saree Product Card -->
-   
-    <div class="product-card">
-   
-    <img src="images/blue-saree.jpg" alt="Blue Banarasi Saree">
-    <h3>Blue Banarasi Saree</h3>
-    <p>Elegant traditional collection</p>
-    <h4>₹3,499</h4>
-    <button>View Details</button>
+    <div class="product-card" data-category="banarasi">
 
-   </div>   
+        <img src="images/blue-saree.jpg" alt="Blue Banarasi Saree">
+        <h3>Blue Banarasi Saree</h3>
+        <p>Elegant traditional collection</p>
+        <h4>₹3,499</h4>
+        <button>View Details</button>
 
-   <!-- Third Saree Product Card -->
-    
-   <div class="product-card">
+    </div>
 
-   <img src="images/red-saree.jpg" alt="Red Bridal Saree">
-   <h3>Red Bridal Saree</h3>
-   <p>Beuatiful Traditional Bridal Collection</p>
-   <h4>₹4,999</h4>
-   <button> View Details</button>
+    <!-- Third Saree Product Card -->
+    <div class="product-card" data-category="bridal">
 
-   </div>
+        <img src="images/red-saree.jpg" alt="Red Bridal Saree">
+        <h3>Red Bridal Saree</h3>
+        <p>Beautiful Traditional Bridal Collection</p>
+        <h4>₹4,999</h4>
+        <button>View Details</button>
 
-   <!-- Fourth Saree Product Card -->
-   <div class="product-card">
+    </div>
 
-    <img src="images/yellow-saree.jpg" alt="Yellow Cotton Saree">
+    <!-- Fourth Saree Product Card -->
+    <div class="product-card" data-category="cotton">
 
-    <h3>Yellow Cotton Saree</h3>
-    <p>Elegant and comfortable cotton collection</p>
-    <h4>₹1,999</h4>
+        <img src="images/yellow-saree.jpg" alt="Yellow Cotton Saree">
+        <h3>Yellow Cotton Saree</h3>
+        <p>Elegant and comfortable cotton collection</p>
+        <h4>₹1,999</h4>
+        <button>View Details</button>
 
-    <button>View Details</button>
-   </div>
-</div>   
+    </div>
+
+</div>
+
 </section>
 
 <script src="script.js"> </script>

@@ -131,9 +131,11 @@ firstProductDescription.textContent = "Authentic Banarasi Collection";
 let detailButtons = document.querySelectorAll(".product-card button");
 console.log("Total detail buttons:", detailButtons.length);
 
+//view detail
+
 detailButtons.forEach(function(button, index) {
 
-    button.addEventListener("click", function() {
+    button.addEventListener("click", function(event) {
 
         event.stopPropagation();
 
@@ -179,32 +181,34 @@ allProducts.forEach(function(product) {
 
 // Saree Search Functionality
 
+
 let searchInput = document.querySelector("#searchInput");
-
 let productCards = document.querySelectorAll(".product-card");
-
 let noResultsMessage = document.querySelector("#noResults");
+let categoryFilter = document.querySelector("#categoryFilter");
 
-
-searchInput.addEventListener("input", function() {
+function filterProducts() {
 
     let searchText = searchInput.value.toLowerCase();
-
+    let selectedCategory = categoryFilter.value;
     let matchingProducts = 0;
 
     productCards.forEach(function(card) {
 
         let productName = card.querySelector("h3").textContent.toLowerCase();
+        let productCategories = card.dataset.category.split(" ");
 
-        if (productName.includes(searchText)) {
+        let matchesSearch = productName.includes(searchText);
 
+        let matchesCategory =
+            selectedCategory === "all" ||
+            productCategories.includes(selectedCategory);
+
+        if (matchesSearch && matchesCategory) {
             card.style.display = "";
             matchingProducts++;
-
         } else {
-
             card.style.display = "none";
-
         }
 
     });
@@ -214,5 +218,8 @@ searchInput.addEventListener("input", function() {
     } else {
         noResultsMessage.style.display = "none";
     }
+}
 
-}); 
+searchInput.addEventListener("input", filterProducts);
+
+categoryFilter.addEventListener("change", filterProducts);
