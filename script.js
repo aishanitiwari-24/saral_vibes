@@ -176,3 +176,43 @@ allProducts.forEach(function(product) {
     });
 
 });
+
+// Saree Search Functionality
+
+let searchInput = document.querySelector("#searchInput");
+
+let productCards = document.querySelectorAll(".product-card");
+
+let noResultsMessage = document.querySelector("#noResults");
+
+
+searchInput.addEventListener("input", function() {
+
+    let searchText = searchInput.value.toLowerCase();
+
+    let matchingProducts = 0;
+
+    productCards.forEach(function(card) {
+
+        let productName = card.querySelector("h3").textContent.toLowerCase();
+
+        if (productName.includes(searchText)) {
+
+            card.style.display = "";
+            matchingProducts++;
+
+        } else {
+
+            card.style.display = "none";
+
+        }
+
+    });
+
+    if (matchingProducts === 0) {
+        noResultsMessage.style.display = "block";
+    } else {
+        noResultsMessage.style.display = "none";
+    }
+
+}); 
