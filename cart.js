@@ -56,3 +56,14 @@ if (cart.length === 0) {
     });
 
 }
+// Select the Clear Cart button
+let clearCartButton = document.querySelector("#clearCartButton");
+
+// Handle the button click
+clearCartButton.addEventListener("click", function() {
+
+    localStorage.removeItem("saralVibesCart");
+
+    location.reload();
+
+});

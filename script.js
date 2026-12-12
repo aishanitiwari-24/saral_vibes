@@ -101,71 +101,16 @@ exploreButton.addEventListener("click", function(){
     });
 });
 
-// ye saare product card ko access krne k liye
-let allProducts = document.querySelectorAll(".product-card");
-console.log(allProducts);
 
-//count
-console.log("Total products:",allProducts.length);
+function setupProductFeatures() {
 
-// extract first card product
-let firstProduct =allProducts[0];
-console.log(firstProduct);
+    // Select all dynamically created product cards
+    let allProducts = document.querySelectorAll(".product-card");
 
-let productName= firstProduct.querySelector("h3").textContent;
-let productPrice= firstProduct.querySelector("h4").textContent;
+    // Card selection functionality
+    allProducts.forEach(function(product) {
 
-console.log(productName);
-console.log(productPrice);
-
-allProducts.forEach(function(product){
-    let name= product.querySelector("h3").textContent;
-    let price=product.querySelector("h4").textContent;
-
-    console.log(name,"-",price);
-});
-
-let firstProductDescription = allProducts[0].querySelector("p");
-firstProductDescription.textContent = "Authentic Banarasi Collection";
-
-let detailButtons = document.querySelectorAll(".product-card button");
-console.log("Total detail buttons:", detailButtons.length);
-
-//view detail
-
-detailButtons.forEach(function(button, index) {
-
-    button.addEventListener("click", function(event) {
-
-        event.stopPropagation();
-
-        allProducts.forEach(function(product) {
-            product.classList.remove("selected-product");
-        });
-
-        let selectedProduct = allProducts[index];
-
-        selectedProduct.classList.add("selected-product");
-
-        let selectedName = selectedProduct.querySelector("h3").textContent;
-
-        window.location.href = "product.html?id=" + (index + 1);
-
-    });
-
-});
-
-//toggle button
-
-allProducts.forEach(function(product) {
-
-    product.addEventListener("click", function() {
-
-        if (product.classList.contains("selected-product")) {
-
-            product.classList.remove("selected-product");
-
-        } else {
+        product.addEventListener("click", function() {
 
             allProducts.forEach(function(card) {
                 card.classList.remove("selected-product");
@@ -173,102 +118,167 @@ allProducts.forEach(function(product) {
 
             product.classList.add("selected-product");
 
-        }
+        });
 
     });
 
-});
+    // Search and category filtering
+    let searchInput = document.querySelector("#searchInput");
+    let productCards = document.querySelectorAll(".product-card");
+    let noResultsMessage = document.querySelector("#noResults");
+    let categoryFilter = document.querySelector("#categoryFilter");
 
-// Saree Search Functionality
+    function filterProducts() {
 
+        let searchText = searchInput.value.toLowerCase();
+        let selectedCategory = categoryFilter.value;
+        let matchingProducts = 0;
 
-let searchInput = document.querySelector("#searchInput");
-let productCards = document.querySelectorAll(".product-card");
-let noResultsMessage = document.querySelector("#noResults");
-let categoryFilter = document.querySelector("#categoryFilter");
+        productCards.forEach(function(card) {
 
-function filterProducts() {
+            let productName = card.querySelector("h3").textContent.toLowerCase();
+            let productCategories = card.dataset.category.split(" ");
 
-    let searchText = searchInput.value.toLowerCase();
-    let selectedCategory = categoryFilter.value;
-    let matchingProducts = 0;
+            let matchesSearch = productName.includes(searchText);
 
-    productCards.forEach(function(card) {
+            let matchesCategory =
+                selectedCategory === "all" ||
+                productCategories.includes(selectedCategory);
 
-        let productName = card.querySelector("h3").textContent.toLowerCase();
-        let productCategories = card.dataset.category.split(" ");
+            if (matchesSearch && matchesCategory) {
+                card.style.display = "";
+                matchingProducts++;
+            } else {
+                card.style.display = "none";
+            }
 
-        let matchesSearch = productName.includes(searchText);
+        });
 
-        let matchesCategory =
-            selectedCategory === "all" ||
-            productCategories.includes(selectedCategory);
-
-        if (matchesSearch && matchesCategory) {
-            card.style.display = "";
-            matchingProducts++;
+        if (matchingProducts === 0) {
+            noResultsMessage.style.display = "block";
         } else {
-            card.style.display = "none";
+            noResultsMessage.style.display = "none";
+        }
+    }
+
+    searchInput.addEventListener("input", filterProducts);
+    categoryFilter.addEventListener("change", filterProducts);
+
+
+    // Price sorting
+    let sortFilter = document.querySelector("#sortFilter");
+
+    let originalProductOrder = Array.from(productCards);
+
+    function getProductPrice(card) {
+
+        let priceText = card.querySelector("h4").textContent;
+
+        return Number(priceText.replace(/[^\d]/g, ""));
+    }
+
+    function sortProducts() {
+
+        let sortedProducts = [...originalProductOrder];
+
+        let selectedSort = sortFilter.value;
+
+        if (selectedSort === "low-to-high") {
+
+            sortedProducts.sort(function(a, b) {
+                return getProductPrice(a) - getProductPrice(b);
+            });
+
+        } else if (selectedSort === "high-to-low") {
+
+            sortedProducts.sort(function(a, b) {
+                return getProductPrice(b) - getProductPrice(a);
+            });
+
         }
 
-    });
+        let productContainer = document.querySelector(".product-container");
 
-    if (matchingProducts === 0) {
-        noResultsMessage.style.display = "block";
-    } else {
-        noResultsMessage.style.display = "none";
-    }
-}
-
-searchInput.addEventListener("input", filterProducts);
-
-categoryFilter.addEventListener("change", filterProducts);
-
-
-// Saree Price Sorting
-
-let sortFilter = document.querySelector("#sortFilter");
-
-// Save the original product order
-let originalProductOrder = Array.from(productCards);
-
-// Function to get the numerical price of a saree
-function getProductPrice(card) {
-
-    let priceText = card.querySelector("h4").textContent;
-
-    return Number(priceText.replace(/[^\d]/g, ""));
-}
-
-// Function to sort products
-function sortProducts() {
-
-    let sortedProducts = [...originalProductOrder];
-
-    let selectedSort = sortFilter.value;
-
-    if (selectedSort === "low-to-high") {
-
-        sortedProducts.sort(function(a, b) {
-            return getProductPrice(a) - getProductPrice(b);
-        });
-
-    } else if (selectedSort === "high-to-low") {
-
-        sortedProducts.sort(function(a, b) {
-            return getProductPrice(b) - getProductPrice(a);
+        sortedProducts.forEach(function(product) {
+            productContainer.appendChild(product);
         });
 
     }
 
-    let productContainer = document.querySelector(".product-container");
+    sortFilter.addEventListener("change", sortProducts);
 
-    sortedProducts.forEach(function(product) {
-        productContainer.appendChild(product);
+}
+
+
+// connecting it to html dynamically
+
+function displayProducts(products) {
+
+    let productContainer = document.querySelector("#productContainer");
+
+    productContainer.innerHTML = "";
+
+    products.forEach(function(product) {
+
+        let card = document.createElement("div");
+        card.classList.add("product-card");
+
+        card.dataset.category = product.category.join(" ");
+
+        let image = document.createElement("img");
+        image.setAttribute("src", product.image);
+        image.setAttribute("alt", product.name);
+        card.appendChild(image);
+
+        let heading = document.createElement("h3");
+        heading.textContent = product.name;
+        card.appendChild(heading);
+
+        let description = document.createElement("p");
+        description.textContent = product.description;
+        card.appendChild(description);
+
+        let price = document.createElement("h4");
+        price.textContent = "₹" + product.price;
+        card.appendChild(price);
+
+        let button = document.createElement("button");
+        button.textContent = "View Details";
+
+        button.addEventListener("click", function() {
+            window.location.href = "product.html?id=" + product.id;
+        });
+
+        card.appendChild(button);
+
+        productContainer.appendChild(card);
+
     });
 
 }
 
-// Listen for sorting selection
-sortFilter.addEventListener("change", sortProducts);
+async function loadProducts() {
 
+    try {
+
+        let response = await fetch("http://127.0.0.1:5000/products");
+
+        if (!response.ok) {
+            throw new Error("Unable to load products!");
+        }
+
+        let products = await response.json();
+
+        displayProducts(products);
+
+        setupProductFeatures();
+
+    } catch (error) {
+
+        console.log(error.message);
+
+    }
+
+}
+
+loadProducts();
