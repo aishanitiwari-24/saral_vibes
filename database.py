@@ -49,7 +49,34 @@ def insert_products():
     connection.commit()
     connection.close()
 
+def get_products():
+    connection = get_connection()
+    cursor = connection.cursor()
+
+    cursor.execute("SELECT * FROM products")
+    results = cursor.fetchall()
+
+    products = []
+
+    for row in results:
+        product = {
+            "id": row[0],
+            "name": row[1],
+            "category": row[2].split(","),
+            "price": row[3],
+            "image": row[4],
+            "description": row[5],
+            "stock": row[6]
+        }
+
+        products.append(product)
+
+    connection.close()
+
+    return products
 
 if __name__ == "__main__":
     create_table()
     insert_products()
+    products = get_products()
+    print(products)
