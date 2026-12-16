@@ -75,8 +75,26 @@ def get_products():
 
     return products
 
+
+def create_users_table():
+    connection = get_connection()
+    cursor = connection.cursor()
+
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS users (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            email TEXT NOT NULL UNIQUE,
+            password TEXT NOT NULL
+        )
+    """)
+
+    connection.commit()
+    connection.close()
+
 if __name__ == "__main__":
     create_table()
     insert_products()
     products = get_products()
     print(products)
+    create_users_table()
