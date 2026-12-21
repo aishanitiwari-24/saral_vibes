@@ -3,10 +3,26 @@ from flask import Flask, request , session
 from flask_cors import CORS
 from werkzeug.security import generate_password_hash , check_password_hash
 import sqlite3
+from functools import wraps
+import os
+
 
 app = Flask(__name__)
-app.secret_key= "saral-vibes-development-key"
+app.secret_key = os.environ.get("FLASK_SECRET_KEY")
+
+app.config["SESSION_COOKIE_HTTPONLY"] = True
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+
 CORS(app, origins=["http://127.0.0.1:5500"], supports_credentials=True)
+def login_required(function):
+    @wraps(function)
+    def wrapper(*args, **kwargs):
+        if "user_id" not in session:
+            return {"error": "Please login first"}, 401
+
+        return function(*args, **kwargs)
+
+    return wrapper
 
 
 #homepage
@@ -97,8 +113,6 @@ def logout():
     return {"message": "Logout successful"}, 200
 
 @app.route("/profile", methods=["GET"])
+@login_required
 def profile():
-    if "user_id" not in session:
-        return {"error": "Please login first"}, 401
-
     return {"message": "You are logged in"}, 200
