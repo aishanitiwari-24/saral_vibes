@@ -1,4 +1,4 @@
-from database import get_products, get_connection
+from database import get_products, get_connection, get_wishlist
 from flask import Flask, request , session
 from flask_cors import CORS
 from werkzeug.security import generate_password_hash , check_password_hash
@@ -116,3 +116,79 @@ def logout():
 @login_required
 def profile():
     return {"message": "You are logged in"}, 200
+
+
+@app.route("/wishlist", methods=["GET"])
+@login_required
+def wishlist():
+    user_id = session["user_id"]
+    saved_items = get_wishlist(user_id)
+
+    return {
+        "wishlist": saved_items
+    }, 200
+
+@app.route("/wishlist", methods=["POST"])
+@login_required
+def add_to_wishlist():
+    data = request.get_json(silent=True) or {}
+    product_id = data.get("product_id")
+
+    if not isinstance(product_id, int) or isinstance(product_id, bool):
+        return {"error": "Valid product ID is required"}, 400
+
+    connection = get_connection()
+    cursor = connection.cursor()
+
+    try:
+        cursor.execute(
+            "SELECT id FROM products WHERE id = ?",
+            (product_id,)
+        )
+
+        if cursor.fetchone() is None:
+            return {"error": "Product not found"}, 404
+
+        cursor.execute("""
+            INSERT OR IGNORE INTO wishlist (user_id, product_id)
+            VALUES (?, ?)
+        """, (session["user_id"], product_id))
+
+        connection.commit()
+
+        if cursor.rowcount == 0:
+            return {"message": "Product already in wishlist"}, 200
+
+        return {"message": "Product added to wishlist"}, 201
+
+    finally:
+        connection.close()
+
+@app.route("/wishlist", methods=["DELETE"])
+@login_required
+def remove_from_wishlist():
+
+    data = request.get_json(silent=True) or {}
+    product_id = data.get("product_id")
+
+    if not isinstance(product_id, int) or isinstance(product_id, bool):
+        return {"error": "Valid product ID is required"}, 400
+
+    connection = get_connection()
+    cursor = connection.cursor()
+
+    try:
+        cursor.execute("""
+            DELETE FROM wishlist
+            WHERE user_id = ? AND product_id = ?
+        """, (session["user_id"], product_id))
+
+        connection.commit()
+
+        if cursor.rowcount == 0:
+            return {"error": "Product not found in wishlist"}, 404
+
+        return {"message": "Product removed from wishlist"}, 200
+
+    finally:
+        connection.close()

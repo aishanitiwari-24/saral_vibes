@@ -97,6 +97,49 @@ async function loadProduct() {
 
         });
 
+                // Add selected saree to account wishlist
+
+        let addToWishlistButton = document.querySelector("#addToWishlistButton");
+
+        addToWishlistButton.addEventListener("click", async function() {
+
+            try {
+
+                let response = await fetch("http://127.0.0.1:5000/wishlist", {
+                    method: "POST",
+                    credentials: "include",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        product_id: selectedProduct.id
+                    })
+                });
+
+                let data = await response.json();
+
+                if (response.status === 401) {
+                    alert("Please login first to add products to your wishlist.");
+                    return;
+                }
+
+                if (!response.ok) {
+                    alert(data.error || "Unable to add product to wishlist.");
+                    return;
+                }
+
+                alert(data.message);
+
+            } catch (error) {
+
+                console.error("Wishlist error:", error);
+
+                alert("Unable to connect to the server.");
+
+            }
+
+        });
+
     } catch (error) {
 
         console.error("Error loading products:", error);

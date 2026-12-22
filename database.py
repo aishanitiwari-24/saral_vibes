@@ -3,8 +3,8 @@ import sqlite3
 
 def get_connection():
     connection = sqlite3.connect("saral_vibes.db")
+    connection.execute("PRAGMA foreign_keys = ON")
     return connection
-
 
 def create_table():
     connection = get_connection()
@@ -76,6 +76,36 @@ def get_products():
     return products
 
 
+def get_wishlist(user_id):
+    connection = get_connection()
+    cursor = connection.cursor()
+
+    cursor.execute("""
+        SELECT products.id, products.name, products.price,
+               products.image, products.description
+        FROM wishlist
+        JOIN products ON wishlist.product_id = products.id
+        WHERE wishlist.user_id = ?
+    """, (user_id,))
+
+    results = cursor.fetchall()
+    connection.close()
+
+    wishlist = []
+
+    for row in results:
+        wishlist.append({
+            "id": row[0],
+            "name": row[1],
+            "price": row[2],
+            "image": row[3],
+            "description": row[4]
+        })
+
+    return wishlist
+
+
+
 def create_users_table():
     connection = get_connection()
     cursor = connection.cursor()
@@ -92,9 +122,30 @@ def create_users_table():
     connection.commit()
     connection.close()
 
+
+def create_wishlist_table():
+    connection = get_connection()
+    cursor = connection.cursor()
+
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS wishlist (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL,
+            product_id INTEGER NOT NULL,
+            FOREIGN KEY (user_id) REFERENCES users(id),
+            FOREIGN KEY (product_id) REFERENCES products(id),
+            UNIQUE(user_id, product_id)
+        )
+    """)
+
+    connection.commit()
+    connection.close()
+
+
 if __name__ == "__main__":
     create_table()
     insert_products()
     products = get_products()
     print(products)
     create_users_table()
+    create_wishlist_table()
