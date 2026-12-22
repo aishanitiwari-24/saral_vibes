@@ -445,3 +445,17 @@ nav a:hover {
 .wishlist-card p {
     margin: 8px 0;
 }
+
+/* Add space between cart quantity buttons */
+#cartItems button + button {
+    margin-left: 10px;
+}
+
+/* Add space between cart product cards */
+#cartItems > div {
+    margin-bottom: 30px;
+}
+
+#cartItems p {
+    margin: 5px 0;
+}
