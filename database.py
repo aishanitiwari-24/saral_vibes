@@ -6,6 +6,7 @@ def get_connection():
     connection.execute("PRAGMA foreign_keys = ON")
     return connection
 
+
 def create_table():
     connection = get_connection()
     cursor = connection.cursor()
@@ -29,25 +30,79 @@ def create_table():
 def insert_products():
     connection = get_connection()
     cursor = connection.cursor()
+
     cursor.executemany("""
-    INSERT OR IGNORE INTO products
-    (id, name, category, price, image, description, stock)
-    VALUES (?, ?, ?, ?, ?, ?, ?)
-""", [
-    (1, "Pink Silk Saree", "silk,banarasi", 2499,
-     "images/pink-saree.jpg", "Authentic Banarasi Collection", 3),
+        INSERT OR IGNORE INTO products
+        (id, name, category, price, image, description, stock)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+    """, [
+        (1, "Pink Silk Saree", "silk,banarasi", 2499,
+         "images/pink-saree.jpg", "Authentic Banarasi Collection", 3),
 
-    (2, "Blue Banarasi Saree", "banarasi", 3499,
-     "images/blue-saree.jpg", "Elegant traditional collection", 5),
+        (2, "Blue Banarasi Saree", "banarasi", 3499,
+         "images/blue-saree.jpg", "Elegant traditional collection", 5),
 
-    (3, "Red Bridal Saree", "bridal", 4999,
-     "images/red-saree.jpg", "Beautiful Traditional Bridal Collection", 2),
+        (3, "Red Bridal Saree", "bridal", 4999,
+         "images/red-saree.jpg", "Beautiful Traditional Bridal Collection", 2),
 
-    (4, "Yellow Cotton Saree", "cotton", 1999,
-     "images/yellow-saree.jpg", "Elegant and comfortable cotton collection", 4)
-])
+        (4, "Yellow Cotton Saree", "cotton", 1999,
+         "images/yellow-saree.jpg", "Elegant and comfortable cotton collection", 4)
+    ])
+
     connection.commit()
     connection.close()
+
+
+def add_product(name, category, price, image, description, stock):
+    connection = get_connection()
+    cursor = connection.cursor()
+
+    try:
+        cursor.execute("""
+            INSERT INTO products
+            (name, category, price, image, description, stock)
+            VALUES (?, ?, ?, ?, ?, ?)
+        """, (name, category, price, image, description, stock))
+
+        connection.commit()
+
+        return cursor.lastrowid
+
+    finally:
+        connection.close()
+
+
+def update_product(product_id, name, category, price, image, description, stock):
+    connection = get_connection()
+    cursor = connection.cursor()
+
+    try:
+        cursor.execute("""
+            UPDATE products
+            SET name = ?,
+                category = ?,
+                price = ?,
+                image = ?,
+                description = ?,
+                stock = ?
+            WHERE id = ?
+        """, (
+            name,
+            category,
+            price,
+            image,
+            description,
+            stock,
+            product_id
+        ))
+
+        connection.commit()
+
+        return cursor.rowcount
+
+    finally:
+        connection.close()
+
 
 def get_products():
     connection = get_connection()
@@ -105,22 +160,33 @@ def get_wishlist(user_id):
     return wishlist
 
 
-
 def create_users_table():
     connection = get_connection()
     cursor = connection.cursor()
 
-    cursor.execute("""
-        CREATE TABLE IF NOT EXISTS users (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            name TEXT NOT NULL,
-            email TEXT NOT NULL UNIQUE,
-            password TEXT NOT NULL
-        )
-    """)
+    try:
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS users (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                name TEXT NOT NULL,
+                email TEXT NOT NULL UNIQUE,
+                password TEXT NOT NULL
+            )
+        """)
 
-    connection.commit()
-    connection.close()
+        cursor.execute("PRAGMA table_info(users)")
+        columns = [row[1] for row in cursor.fetchall()]
+
+        if "role" not in columns:
+            cursor.execute("""
+                ALTER TABLE users
+                ADD COLUMN role TEXT NOT NULL DEFAULT 'customer'
+            """)
+
+        connection.commit()
+
+    finally:
+        connection.close()
 
 
 def create_wishlist_table():

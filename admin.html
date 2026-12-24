@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | Saral Vibes</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <h1>Saral Vibes</h1>
+        <h2>Admin Dashboard</h2>
+    </header>
+
+    <main>
+        <section>
+            <h2>Manage Products</h2>
+
+            <form id="productForm">
+                <input type="hidden" id="productId">
+
+                <label for="productName">Product Name</label>
+                <input type="text" id="productName" required>
+
+                <label for="productCategory">Category</label>
+                <input type="text" id="productCategory" required>
+
+                <label for="productPrice">Price (₹)</label>
+                <input type="number" id="productPrice" min="1" required>
+
+                <label for="productImage">Image Path</label>
+                <input type="text" id="productImage" required>
+
+                <label for="productDescription">Description</label>
+                <textarea id="productDescription" required></textarea>
+
+                <label for="productStock">Stock</label>
+                <input type="number" id="productStock" min="0" required>
+
+                <button type="submit" id="saveProductButton">Add Product</button>
+                <button type="button" id="cancelEditButton">Cancel</button>
+            </form>
+
+            <p id="adminMessage"></p>
+        </section>
+
+        <section>
+            <h2>Existing Products</h2>
+            <div id="adminProductList"></div>
+        </section>
+    </main>
+
+    <script src="admin.js"></script>
+</body>
+</html>
