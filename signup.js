@@ -1,4 +1,6 @@
 
+const API_URL = window.API_BASE_URL || "http://127.0.0.1:5000";
+
 const signupForm = document.getElementById("signupForm");
 const signupMessage = document.getElementById("signupMessage");
 
@@ -10,7 +12,7 @@ signupForm.addEventListener("submit", async function(event) {
     const password = document.getElementById("password").value;
 
     try {
-        const response = await fetch("http://127.0.0.1:5000/signup", {
+        const response = await fetch(API_URL + "/signup", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -34,4 +36,5 @@ signupForm.addEventListener("submit", async function(event) {
         signupMessage.textContent = "Unable to connect to server.";
     }
 });
+
 

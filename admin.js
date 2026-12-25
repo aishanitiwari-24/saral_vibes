@@ -1,4 +1,3 @@
-
 const productForm = document.getElementById("productForm");
 const productId = document.getElementById("productId");
 const productName = document.getElementById("productName");
@@ -13,7 +12,7 @@ const cancelEditButton = document.getElementById("cancelEditButton");
 const adminMessage = document.getElementById("adminMessage");
 const adminProductList = document.getElementById("adminProductList");
 
-const API_URL = "http://127.0.0.1:5000";
+const API_URL = window.API_BASE_URL || "http://127.0.0.1:5000";
 
 async function loadAdminProducts() {
     try {
@@ -106,7 +105,8 @@ productForm.addEventListener("submit", async function(event) {
         : `${API_URL}/admin/products`;
 
     const method = id ? "PUT" : "POST";
-try {
+
+    try {
         const response = await fetch(url, {
             method: method,
             headers: {
@@ -133,4 +133,5 @@ try {
 });
 
 loadAdminProducts();
+
 

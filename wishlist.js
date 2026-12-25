@@ -1,4 +1,9 @@
 
+// Shared Flask API URL
+
+const API_URL = window.API_BASE_URL || "http://127.0.0.1:5000";
+
+
 // Load logged-in customer's wishlist
 
 async function loadWishlist() {
@@ -9,7 +14,7 @@ async function loadWishlist() {
 
         // Request wishlist data from Flask
 
-        let response = await fetch("http://127.0.0.1:5000/wishlist", {
+        let response = await fetch(API_URL + "/wishlist", {
             method: "GET",
             credentials: "include"
         });
@@ -59,36 +64,42 @@ async function loadWishlist() {
 
             let productDescription = document.createElement("p");
             productDescription.textContent = product.description;
+
             let removeButton = document.createElement("button");
-removeButton.textContent = "Remove from Wishlist";
+            removeButton.textContent = "Remove from Wishlist";
 
-removeButton.addEventListener("click", async function() {
-    try {
-        let response = await fetch("http://127.0.0.1:5000/wishlist", {
-            method: "DELETE",
-            credentials: "include",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                product_id: product.id
-            })
-        });
+            removeButton.addEventListener("click", async function() {
 
-        let data = await response.json();
+                try {
 
-        if (!response.ok) {
-            alert(data.error || "Unable to remove product");
-            return;
-        }
+                    let response = await fetch(API_URL + "/wishlist", {
+                        method: "DELETE",
+                        credentials: "include",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({
+                            product_id: product.id
+                        })
+                    });
 
-        alert(data.message);
-        loadWishlist();
+                    let data = await response.json();
 
-    } catch (error) {
-        console.error("Remove wishlist error:", error);
-    }
-});
+                    if (!response.ok) {
+                        alert(data.error || "Unable to remove product");
+                        return;
+                    }
+
+                    alert(data.message);
+                    loadWishlist();
+
+                } catch (error) {
+
+                    console.error("Remove wishlist error:", error);
+
+                }
+
+            });
 
             productCard.appendChild(productImage);
             productCard.appendChild(productName);
@@ -111,6 +122,8 @@ removeButton.addEventListener("click", async function() {
 
 }
 
+
 // Call the function
 
 loadWishlist();
+

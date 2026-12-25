@@ -1,4 +1,6 @@
 
+const API_URL = window.API_BASE_URL || "http://127.0.0.1:5000";
+
 const loginForm = document.getElementById("loginForm");
 const loginMessage = document.getElementById("loginMessage");
 
@@ -9,7 +11,7 @@ loginForm.addEventListener("submit", async function(event) {
     const password = document.getElementById("password").value;
 
     try {
-        const response = await fetch("http://127.0.0.1:5000/login", {
+        const response = await fetch(API_URL + "/login", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"

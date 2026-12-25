@@ -1,3 +1,6 @@
+
+const API_URL = window.API_BASE_URL || "http://127.0.0.1:5000";
+
 console.log("Welcome to Saral Vibes!");
 let brandName = "Saral Vibes";
 
@@ -7,28 +10,28 @@ let sareePrice = 2499;
 
 console.log(sareePrice);
 
-const businessLocation="Banaras";
+const businessLocation = "Banaras";
 console.log(businessLocation);
 
-let isAvailable=true;
-let customerName=null;
+let isAvailable = true;
+let customerName = null;
 
 console.log(isAvailable);
 console.log(customerName);
 
-let pinkSaree= 2499;
-let blueSaree= 3499;
+let pinkSaree = 2499;
+let blueSaree = 3499;
 
-let totalPrice= pinkSaree+blueSaree;
+let totalPrice = pinkSaree + blueSaree;
 
 console.log(totalPrice);
 
-sareePrice=2499;
+sareePrice = 2499;
 
-console.log(sareePrice>2000);
-console.log(sareePrice<3000);
-console.log(sareePrice==2499);
-console.log(sareePrice!=3499);
+console.log(sareePrice > 2000);
+console.log(sareePrice < 3000);
+console.log(sareePrice == 2499);
+console.log(sareePrice != 3499);
 
 console.log(2499 == "2499");
 console.log(2499 === "2499");
@@ -43,12 +46,12 @@ console.log(!sareeAvailable);
 
 let stockAvailable = false;
 
-if(stockAvailable){
+if (stockAvailable) {
     console.log("Saree is in stock!");
-}
-else{
+} else {
     console.log("Saree is out of stock!");
 }
+
 let sareeStock = 8;
 
 if (sareeStock > 10) {
@@ -58,6 +61,7 @@ if (sareeStock > 10) {
 } else {
     console.log("Saree is out of stock!");
 }
+
 let stockCount = 1;
 
 while (stockCount <= 3) {
@@ -66,10 +70,10 @@ while (stockCount <= 3) {
 }
 
 
-function welcomeCustomer(customerName){
-    console.log("Welcome to Saral Vibes,"+ customerName +"!");
-
+function welcomeCustomer(customerName) {
+    console.log("Welcome to Saral Vibes," + customerName + "!");
 }
+
 welcomeCustomer("Aisha");
 welcomeCustomer("Rishi");
 welcomeCustomer("Aarna");
@@ -83,7 +87,8 @@ let cartTotal = calculateTotal(2499, 3499);
 
 console.log(cartTotal);
 
-//interaction with html page..
+
+// INTERACTION WITH HTML PAGE
 
 let heroHeading = document.querySelector(".hero h2");
 
@@ -91,13 +96,14 @@ console.log(heroHeading);
 
 heroHeading.textContent = "Welcome to Saral Vibes!";
 
-// making the button respond to click
 
-let exploreButton= document.querySelector("#exploreButton");
+// MAKING THE BUTTON RESPOND TO CLICK
 
-exploreButton.addEventListener("click", function(){
+let exploreButton = document.querySelector("#exploreButton");
+
+exploreButton.addEventListener("click", function() {
     document.querySelector("#collection").scrollIntoView({
-        behavior:"smooth"
+        behavior: "smooth"
     });
 });
 
@@ -105,9 +111,11 @@ exploreButton.addEventListener("click", function(){
 function setupProductFeatures() {
 
     // Select all dynamically created product cards
+
     let allProducts = document.querySelectorAll(".product-card");
 
     // Card selection functionality
+
     allProducts.forEach(function(product) {
 
         product.addEventListener("click", function() {
@@ -122,7 +130,9 @@ function setupProductFeatures() {
 
     });
 
+
     // Search and category filtering
+
     let searchInput = document.querySelector("#searchInput");
     let productCards = document.querySelectorAll(".product-card");
     let noResultsMessage = document.querySelector("#noResults");
@@ -159,13 +169,16 @@ function setupProductFeatures() {
         } else {
             noResultsMessage.style.display = "none";
         }
+
     }
+
 
     searchInput.addEventListener("input", filterProducts);
     categoryFilter.addEventListener("change", filterProducts);
 
 
     // Price sorting
+
     let sortFilter = document.querySelector("#sortFilter");
 
     let originalProductOrder = Array.from(productCards);
@@ -175,6 +188,7 @@ function setupProductFeatures() {
         let priceText = card.querySelector("h4").textContent;
 
         return Number(priceText.replace(/[^\d]/g, ""));
+
     }
 
     function sortProducts() {
@@ -205,12 +219,13 @@ function setupProductFeatures() {
 
     }
 
+
     sortFilter.addEventListener("change", sortProducts);
 
 }
 
 
-// connecting it to html dynamically
+// CONNECTING IT TO HTML DYNAMICALLY
 
 function displayProducts(products) {
 
@@ -257,11 +272,12 @@ function displayProducts(products) {
 
 }
 
+
 async function loadProducts() {
 
     try {
 
-        let response = await fetch("http://127.0.0.1:5000/products");
+        let response = await fetch(API_URL + "/products");
 
         if (!response.ok) {
             throw new Error("Unable to load products!");
@@ -280,5 +296,6 @@ async function loadProducts() {
     }
 
 }
+
 
 loadProducts();

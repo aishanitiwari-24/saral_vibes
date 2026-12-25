@@ -1,11 +1,14 @@
 
 // Saral Vibes product information from Flask
 
+const API_URL = window.API_BASE_URL || "http://127.0.0.1:5000";
+
+
 async function loadProduct() {
 
     try {
 
-        let response = await fetch("http://127.0.0.1:5000/products");
+        let response = await fetch(API_URL + "/products");
 
         if (!response.ok) {
             throw new Error("Unable to fetch products from Flask");
@@ -88,7 +91,7 @@ async function loadProduct() {
 
             try {
 
-                let response = await fetch("http://127.0.0.1:5000/wishlist", {
+                let response = await fetch(API_URL + "/wishlist", {
                     method: "POST",
                     credentials: "include",
                     headers: {
@@ -154,7 +157,7 @@ async function loadRecommendations(productId) {
     try {
 
         let response = await fetch(
-            "http://127.0.0.1:5000/recommendations/" + productId
+            API_URL + "/recommendations/" + productId
         );
 
         if (!response.ok) {
@@ -228,7 +231,7 @@ async function loadVisualRecommendations(productId) {
     try {
 
         let response = await fetch(
-            "http://127.0.0.1:5000/visual-recommendations/" + productId
+            API_URL + "/visual-recommendations/" + productId
         );
 
         if (!response.ok) {
