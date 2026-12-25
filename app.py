@@ -1,4 +1,3 @@
-
 from database import (
     get_products,
     get_connection,
@@ -24,8 +23,14 @@ app.secret_key = os.environ.get("FLASK_SECRET_KEY")
 app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 
-CORS(app, origins=["http://127.0.0.1:5500"], supports_credentials=True)
-
+CORS(
+    app,
+    origins=[
+        "http://127.0.0.1:5500",
+        "https://saral-vibes-frontend.onrender.com"
+    ],
+    supports_credentials=True
+)
 
 # LOGIN REQUIRED DECORATOR
 def login_required(function):
