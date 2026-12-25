@@ -1,3 +1,4 @@
+
 import sqlite3
 
 
@@ -65,7 +66,6 @@ def add_product(name, category, price, image, description, stock):
         """, (name, category, price, image, description, stock))
 
         connection.commit()
-
         return cursor.lastrowid
 
     finally:
@@ -97,7 +97,6 @@ def update_product(product_id, name, category, price, image, description, stock)
         ))
 
         connection.commit()
-
         return cursor.rowcount
 
     finally:
@@ -127,7 +126,6 @@ def get_products():
         products.append(product)
 
     connection.close()
-
     return products
 
 
@@ -208,14 +206,6 @@ def create_wishlist_table():
     connection.close()
 
 
-if __name__ == "__main__":
-    create_table()
-    insert_products()
-    products = get_products()
-    print(products)
-    create_users_table()
-    create_wishlist_table()
-
 def get_recommendations(product_id):
     connection = get_connection()
     cursor = connection.cursor()
@@ -231,23 +221,37 @@ def get_recommendations(product_id):
         if selected_product is None:
             return None
 
-        selected_categories = set(selected_product[0].split(","))
+        selected_categories = {
+            category.strip().lower()
+            for category in selected_product[0].split(",")
+            if category.strip()
+        }
 
         cursor.execute("""
             SELECT id, name, category, price, image, description, stock
             FROM products
             WHERE id != ?
+            ORDER BY id
         """, (product_id,))
 
         results = cursor.fetchall()
-
         recommendations = []
 
         for row in results:
-            product_categories = set(row[2].split(","))
-            common_categories = selected_categories & product_categories
+            product_categories = {
+                category.strip().lower()
+                for category in row[2].split(",")
+                if category.strip()
+            }
 
-            if common_categories:
+            common_categories = selected_categories & product_categories
+            union_categories = selected_categories | product_categories
+
+            if common_categories and union_categories:
+                similarity_score = (
+                    len(common_categories) / len(union_categories)
+                )
+
                 recommendations.append({
                     "id": row[0],
                     "name": row[1],
@@ -256,7 +260,7 @@ def get_recommendations(product_id):
                     "image": row[4],
                     "description": row[5],
                     "stock": row[6],
-                    "score": len(common_categories)
+                    "score": similarity_score
                 })
 
         recommendations.sort(
@@ -271,3 +275,12 @@ def get_recommendations(product_id):
 
     finally:
         connection.close()
+
+
+if __name__ == "__main__":
+    create_table()
+    insert_products()
+    products = get_products()
+    print(products)
+    create_users_table()
+    create_wishlist_table()
