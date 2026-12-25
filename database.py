@@ -215,3 +215,59 @@ if __name__ == "__main__":
     print(products)
     create_users_table()
     create_wishlist_table()
+
+def get_recommendations(product_id):
+    connection = get_connection()
+    cursor = connection.cursor()
+
+    try:
+        cursor.execute(
+            "SELECT category FROM products WHERE id = ?",
+            (product_id,)
+        )
+
+        selected_product = cursor.fetchone()
+
+        if selected_product is None:
+            return None
+
+        selected_categories = set(selected_product[0].split(","))
+
+        cursor.execute("""
+            SELECT id, name, category, price, image, description, stock
+            FROM products
+            WHERE id != ?
+        """, (product_id,))
+
+        results = cursor.fetchall()
+
+        recommendations = []
+
+        for row in results:
+            product_categories = set(row[2].split(","))
+            common_categories = selected_categories & product_categories
+
+            if common_categories:
+                recommendations.append({
+                    "id": row[0],
+                    "name": row[1],
+                    "category": row[2].split(","),
+                    "price": row[3],
+                    "image": row[4],
+                    "description": row[5],
+                    "stock": row[6],
+                    "score": len(common_categories)
+                })
+
+        recommendations.sort(
+            key=lambda product: product["score"],
+            reverse=True
+        )
+
+        for product in recommendations:
+            del product["score"]
+
+        return recommendations
+
+    finally:
+        connection.close()

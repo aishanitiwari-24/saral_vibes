@@ -3,7 +3,8 @@ from database import (
     get_connection,
     get_wishlist,
     add_product,
-    update_product
+    update_product,
+    get_recommendations
 )
 
 from flask import Flask, request, session
@@ -60,6 +61,17 @@ def home():
 @app.route("/products")
 def get_product():
     return get_products()
+
+
+# PRODUCT RECOMMENDATIONS
+@app.route("/recommendations/<int:product_id>")
+def product_recommendations(product_id):
+    recommendations = get_recommendations(product_id)
+
+    if recommendations is None:
+        return {"error": "Product not found"}, 404
+
+    return {"recommendations": recommendations}, 200
 
 
 # ADMIN: VIEW ALL PRODUCTS

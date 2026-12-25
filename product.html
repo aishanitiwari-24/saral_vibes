@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -23,31 +22,46 @@
         </nav>
     </header>
 
-<section class="product-details">
+    <section class="product-details">
 
-    <div class="product-image">
-        <img id="detailImage" src="" alt="Selected Saree">
-    </div>
+        <div class="product-image">
+            <img id="detailImage" src="" alt="Selected Saree">
+        </div>
 
-    <div class="product-info">
+        <div class="product-info">
 
-        <h2 id="detailName">Saree Name</h2>
+            <h2 id="detailName">Saree Name</h2>
 
-        <h3 id="detailPrice">Price</h3>
+            <h3 id="detailPrice">Price</h3>
 
-        <p id="detailDescription">
-            Product description will appear here.
-        </p>
+            <p id="detailDescription">
+                Product description will appear here.
+            </p>
+
+            <button id="addToCartButton">Add to Cart</button>
+            <button id="addToWishlistButton">Add to Wishlist</button>
+
+        </div>
+
+    </section>
 
 
-        <button id="addToCartButton">Add to Cart</button>
-        <button id="addToWishlistButton">Add to Wishlist</button>
+    <!-- RECOMMENDED PRODUCTS SECTION -->
 
-    </div>
+    <section class="collection">
 
-</section>
+        <h2>Recommended For You</h2>
 
-<script src="product.js"></script>
+        <div id="recommendations" class="product-container">
+
+            <p>Loading recommendations...</p>
+
+        </div>
+
+    </section>
+
+
+    <script src="product.js"></script>
 
 </body>
 </html>

@@ -5,37 +5,26 @@ async function loadProduct() {
 
     try {
 
-        // Send a request to Flask
         let response = await fetch("http://127.0.0.1:5000/products");
 
-        // Check whether the response was successful
         if (!response.ok) {
             throw new Error("Unable to fetch products from Flask");
         }
 
-        // Convert JSON response into JavaScript data
         let products = await response.json();
 
         console.log("Products received from Flask:", products);
 
-
-        // Get the selected product ID from the URL
-
         let urlParams = new URLSearchParams(window.location.search);
-
         let productId = Number(urlParams.get("id"));
 
         console.log("Selected Product ID:", productId);
-
-
-        // Find the selected saree
 
         let selectedProduct = products.find(function(product) {
             return product.id === productId;
         });
 
         console.log("Selected Product:", selectedProduct);
-
 
         if (selectedProduct) {
 
@@ -52,7 +41,6 @@ async function loadProduct() {
         } else {
 
             document.querySelector("#detailName").textContent = "Product Not Found";
-
             document.querySelector("#detailPrice").textContent = "";
 
             document.querySelector("#detailDescription").textContent =
@@ -64,7 +52,7 @@ async function loadProduct() {
         }
 
 
-        // Add selected saree to cart
+        // ADD TO CART
 
         let addToCartButton = document.querySelector("#addToCartButton");
 
@@ -72,23 +60,17 @@ async function loadProduct() {
 
             let cart = JSON.parse(localStorage.getItem("saralVibesCart")) || [];
 
-            // Check whether this saree is already in the cart
-
             let existingProduct = cart.find(function(product) {
                 return product.id === selectedProduct.id;
             });
 
             if (existingProduct) {
-
                 existingProduct.quantity++;
-
             } else {
-
                 cart.push({
                     ...selectedProduct,
                     quantity: 1
                 });
-
             }
 
             localStorage.setItem("saralVibesCart", JSON.stringify(cart));
@@ -97,7 +79,8 @@ async function loadProduct() {
 
         });
 
-                // Add selected saree to account wishlist
+
+        // ADD TO WISHLIST
 
         let addToWishlistButton = document.querySelector("#addToWishlistButton");
 
@@ -133,12 +116,17 @@ async function loadProduct() {
             } catch (error) {
 
                 console.error("Wishlist error:", error);
-
                 alert("Unable to connect to the server.");
 
             }
 
         });
+
+
+        // LOAD PRODUCT RECOMMENDATIONS
+
+        await loadRecommendations(selectedProduct.id);
+
 
     } catch (error) {
 
@@ -154,6 +142,80 @@ async function loadProduct() {
 }
 
 
-// Call the function
+// RECOMMENDATION FUNCTION
 
+async function loadRecommendations(productId) {
+
+    try {
+
+        let response = await fetch(
+            "http://127.0.0.1:5000/recommendations/" + productId
+        );
+
+        if (!response.ok) {
+            throw new Error("Unable to fetch recommendations");
+        }
+
+        let data = await response.json();
+
+        let recommendations = data.recommendations;
+
+        let recommendationContainer =
+            document.querySelector("#recommendations");
+
+        if (!recommendationContainer) {
+            console.error("Recommendations container not found in product.html");
+            return;
+        }
+
+        recommendationContainer.innerHTML = "";
+
+        if (recommendations.length === 0) {
+            recommendationContainer.textContent = "No similar sarees available.";
+            return;
+        }
+
+        recommendations.forEach(function(product) {
+
+            let productCard = document.createElement("div");
+            productCard.className = "product-card";
+
+            let productImage = document.createElement("img");
+            productImage.src = product.image;
+            productImage.alt = product.name;
+
+            let productName = document.createElement("h3");
+            productName.textContent = product.name;
+
+            let productPrice = document.createElement("p");
+            productPrice.textContent =
+                "₹" + product.price.toLocaleString("en-IN");
+
+            let viewButton = document.createElement("button");
+            viewButton.textContent = "View Product";
+
+            viewButton.addEventListener("click", function() {
+                window.location.href = "product.html?id=" + product.id;
+            });
+
+            productCard.appendChild(productImage);
+            productCard.appendChild(productName);
+            productCard.appendChild(productPrice);
+            productCard.appendChild(viewButton);
+
+            recommendationContainer.appendChild(productCard);
+
+        });
+
+    } catch (error) {
+
+        console.error("Recommendation error:", error);
+
+    }
+
+}
+
+
+// CALL THE FUNCTION
 loadProduct();
+
