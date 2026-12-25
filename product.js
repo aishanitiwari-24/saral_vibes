@@ -123,9 +123,14 @@ async function loadProduct() {
         });
 
 
-        // LOAD PRODUCT RECOMMENDATIONS
+        // LOAD CATEGORY-BASED RECOMMENDATIONS
 
         await loadRecommendations(selectedProduct.id);
+
+
+        // LOAD IMAGE-BASED RECOMMENDATIONS
+
+        await loadVisualRecommendations(selectedProduct.id);
 
 
     } catch (error) {
@@ -142,7 +147,7 @@ async function loadProduct() {
 }
 
 
-// RECOMMENDATION FUNCTION
+// CATEGORY-BASED RECOMMENDATION FUNCTION
 
 async function loadRecommendations(productId) {
 
@@ -164,7 +169,7 @@ async function loadRecommendations(productId) {
             document.querySelector("#recommendations");
 
         if (!recommendationContainer) {
-            console.error("Recommendations container not found in product.html");
+            console.error("Recommendations container not found");
             return;
         }
 
@@ -216,6 +221,83 @@ async function loadRecommendations(productId) {
 }
 
 
+// IMAGE-BASED RECOMMENDATION FUNCTION
+
+async function loadVisualRecommendations(productId) {
+
+    try {
+
+        let response = await fetch(
+            "http://127.0.0.1:5000/visual-recommendations/" + productId
+        );
+
+        if (!response.ok) {
+            throw new Error("Unable to fetch visual recommendations");
+        }
+
+        let data = await response.json();
+
+        let recommendations = data.recommendations;
+
+        let visualContainer =
+            document.querySelector("#visualRecommendations");
+
+        if (!visualContainer) {
+            console.error("Visual recommendations container not found");
+            return;
+        }
+
+        visualContainer.innerHTML = "";
+
+        if (recommendations.length === 0) {
+            visualContainer.textContent =
+                "No visually similar sarees available.";
+            return;
+        }
+
+        recommendations.forEach(function(product) {
+
+            let productCard = document.createElement("div");
+            productCard.className = "product-card";
+
+            let productImage = document.createElement("img");
+            productImage.src = product.image;
+            productImage.alt = product.name;
+
+            let productName = document.createElement("h3");
+            productName.textContent = product.name;
+
+            let similarityText = document.createElement("p");
+            similarityText.textContent =
+                "Visual similarity: " +
+                (product.similarity * 100).toFixed(2) + "%";
+
+            let viewButton = document.createElement("button");
+            viewButton.textContent = "View Product";
+
+            viewButton.addEventListener("click", function() {
+                window.location.href = "product.html?id=" + product.id;
+            });
+
+            productCard.appendChild(productImage);
+            productCard.appendChild(productName);
+            productCard.appendChild(similarityText);
+            productCard.appendChild(viewButton);
+
+            visualContainer.appendChild(productCard);
+
+        });
+
+    } catch (error) {
+
+        console.error("Visual recommendation error:", error);
+
+    }
+
+}
+
+
 // CALL THE FUNCTION
+
 loadProduct();
 

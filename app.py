@@ -1,3 +1,4 @@
+
 from database import (
     get_products,
     get_connection,
@@ -6,6 +7,8 @@ from database import (
     update_product,
     get_recommendations
 )
+
+from image_similarity import get_similar_images
 
 from flask import Flask, request, session
 from flask_cors import CORS
@@ -67,6 +70,17 @@ def get_product():
 @app.route("/recommendations/<int:product_id>")
 def product_recommendations(product_id):
     recommendations = get_recommendations(product_id)
+
+    if recommendations is None:
+        return {"error": "Product not found"}, 404
+
+    return {"recommendations": recommendations}, 200
+
+
+# VISUAL SIMILARITY RECOMMENDATIONS
+@app.route("/visual-recommendations/<int:product_id>")
+def visual_recommendations(product_id):
+    recommendations = get_similar_images(product_id)
 
     if recommendations is None:
         return {"error": "Product not found"}, 404
