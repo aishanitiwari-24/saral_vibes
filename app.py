@@ -362,3 +362,6 @@ def remove_from_wishlist():
 
     finally:
         connection.close()
+
+if __name__ == "__main__":
+    app.run(debug=True)
