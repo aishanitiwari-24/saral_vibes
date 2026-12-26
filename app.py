@@ -1,4 +1,3 @@
-
 from database import (
     get_products,
     get_connection,
@@ -297,6 +296,31 @@ def logout():
 @login_required
 def profile():
     return {"message": "You are logged in"}, 200
+
+
+# CHECK WISHLIST USER
+@app.route("/check-wishlist-user", methods=["GET"])
+@login_required
+def check_wishlist_user():
+
+    connection = get_connection()
+    cursor = connection.cursor()
+
+    try:
+        cursor.execute(
+            "SELECT id FROM users WHERE id = ?",
+            (session["user_id"],)
+        )
+
+        user_exists = cursor.fetchone() is not None
+
+        return {
+            "session_user_id": session["user_id"],
+            "user_exists": user_exists
+        }, 200
+
+    finally:
+        connection.close()
 
 
 # GET WISHLIST
