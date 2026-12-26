@@ -607,3 +607,19 @@ nav a:hover {
         margin-left: 5px;
     }
 }
+.back-home {
+    display: inline-block;
+    margin: 20px;
+    color: white;
+    background-color: #712f4c;
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 16px;
+    padding: 10px 16px;
+    border-radius: 5px;
+}
+
+.back-home:hover {
+    background-color: #7b3151;
+    text-decoration: none;
+}
