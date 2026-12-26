@@ -1,3 +1,4 @@
+
 from database import (
     get_products,
     get_connection,
@@ -20,9 +21,12 @@ import os
 app = Flask(__name__)
 app.secret_key = os.environ.get("FLASK_SECRET_KEY")
 
+# Session cookie settings
 app.config["SESSION_COOKIE_HTTPONLY"] = True
-app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+app.config["SESSION_COOKIE_SAMESITE"] = "None"
+app.config["SESSION_COOKIE_SECURE"] = True
 
+# CORS configuration
 CORS(
     app,
     origins=[
@@ -31,6 +35,7 @@ CORS(
     ],
     supports_credentials=True
 )
+
 
 # LOGIN REQUIRED DECORATOR
 def login_required(function):
@@ -199,7 +204,7 @@ def signup():
     data = request.get_json(silent=True) or {}
 
     name = data.get("name")
-    email = data.get("email")
+    email = data.get("email", "")
     password = data.get("password")
 
     if (
@@ -208,6 +213,9 @@ def signup():
         or not isinstance(password, str) or not password
     ):
         return {"error": "All fields are required"}, 400
+
+    name = name.strip()
+    email = email.strip().lower()
 
     hashed_password = generate_password_hash(password)
 
@@ -236,7 +244,7 @@ def signup():
 def login():
     data = request.get_json(silent=True) or {}
 
-    email = data.get("email")
+    email = data.get("email", "")
     password = data.get("password")
 
     if (
@@ -245,13 +253,15 @@ def login():
     ):
         return {"error": "Email and password are required"}, 400
 
+    email = email.strip().lower()
+
     connection = get_connection()
     cursor = connection.cursor()
 
     try:
         cursor.execute(
             "SELECT id, name, password, role FROM users WHERE email = ?",
-            (email.strip(),)
+            (email,)
         )
 
         user = cursor.fetchone()
@@ -367,6 +377,7 @@ def remove_from_wishlist():
 
     finally:
         connection.close()
+
 
 if __name__ == "__main__":
     app.run(debug=True)
